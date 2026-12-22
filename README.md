@@ -48,7 +48,7 @@ A complete, production-ready set of **Node-RED IP geolocation nodes**. Look up t
 
 ---
 
-## Quick Start
+## Quick start
 
 ```bash
 # In your Node-RED user directory (usually ~/.node-red)
@@ -77,7 +77,7 @@ That is the whole loop: inject an IP, get structured location data back.
 
 ## Installation
 
-### Palette Manager (Recommended)
+### Palette Manager (recommended)
 
 1. Open Node-RED.
 2. Go to **Menu > Manage palette > Install**.
@@ -102,7 +102,7 @@ Restart Node-RED. All ten nodes appear under the **IPGeolocation** category in t
 
 ---
 
-## Configuration: API Key
+## Configuration: API key
 
 Every functional node references a shared **ipgeo config** node that holds your API key. The key is stored as an encrypted Node-RED credential and is never written into exported flow JSON.
 
@@ -115,7 +115,7 @@ Reuse the same config node across every IPGeolocation node so you manage one key
 
 ---
 
-## How the Nodes Work
+## How the nodes work
 
 These conventions apply to all nine functional nodes.
 
@@ -134,7 +134,7 @@ Uncheck **Use second output** to collapse to a single output and handle failures
 
 ---
 
-## Node Reference
+## Node reference
 
 | Node | Endpoint | Purpose |
 |------|----------|---------|
@@ -149,7 +149,7 @@ Uncheck **Use second output** to collapse to a single output and handle failures
 | `ipgeo-astronomy` | `GET /v3/astronomy` | Sun and moon data |
 | `ipgeo-useragent` | `GET /v3/user-agent` | User-agent parsing |
 
-### ipgeo-lookup: Single IP Geolocation
+### ipgeo-lookup: single IP geolocation
 
 Resolves a single IPv4, IPv6, or domain. Leave the IP blank to look up the caller's own IP.
 
@@ -177,7 +177,7 @@ Include modules:
 
 Set `msg.ipgeo_include` upstream to override the include list per message.
 
-### ipgeo-bulk: Bulk IP Geolocation
+### ipgeo-bulk: bulk IP geolocation
 
 Sends up to 50,000 IPs or domains in one POST.
 
@@ -189,11 +189,11 @@ Sends up to 50,000 IPs or domains in one POST.
 const resolved = msg.payload.filter(r => r.ip);
 ```
 
-### ipgeo-security: IP Security and Threat Intelligence
+### ipgeo-security: IP security and threat intelligence
 
 Single-IP risk lookup: proxy, VPN, Tor, and bot detection plus a threat score, useful for fraud checks, login protection, and access control. Supports **Fields** and **Excludes**.
 
-### ipgeo-bulk-security: Bulk IP Security
+### ipgeo-bulk-security: bulk IP security
 
 Bulk version of the security lookup, up to 50,000 IPs. Input handling matches `ipgeo-bulk`. When some entries cannot be scored, the node summarizes them:
 
@@ -204,11 +204,11 @@ Bulk version of the security lookup, up to 50,000 IPs. Input handling matches `i
 
 Both are removed from `msg` when every entry is valid.
 
-### ipgeo-abuse: Abuse Contact Lookup
+### ipgeo-abuse: abuse contact lookup
 
 Returns the abuse-contact record for an IP, such as `abuse.emails`, `abuse.phone_numbers`, and the owning organization. Supports **Fields** and **Excludes**.
 
-### ipgeo-asn: ASN Lookup
+### ipgeo-asn: ASN lookup
 
 Looks up Autonomous System details. The **Query type** selects what gets sent:
 
@@ -236,7 +236,7 @@ Seven lookup modes:
 
 Returns `INVALID_INPUT` when the value required for the chosen mode is missing.
 
-### ipgeo-astronomy: Sun and Moon Data
+### ipgeo-astronomy: sun and moon data
 
 Returns sunrise, sunset, moonrise, moonset, twilight phases (civil, nautical, astronomical, plus blue hour and golden hour), solar noon, day length, moon phase, illumination, and live solar and lunar positions.
 
@@ -262,7 +262,7 @@ Optional parameters (all modes):
 
 The response nests results under an `astronomy` object alongside a `location` object, so read values such as `payload.astronomy.sunrise` and `payload.location.city`.
 
-### ipgeo-useragent: User-Agent Parser
+### ipgeo-useragent: user-agent parser
 
 Parses a user-agent string into browser, device, OS, and engine. The UA is sent to the API as a request header rather than a query parameter.
 
@@ -270,7 +270,7 @@ Ideal in HTTP-in flows: point the UA source at `msg.req.headers.user-agent` (the
 
 ---
 
-## Message Properties
+## Message properties
 
 | Property | Direction | Type | Description |
 |----------|-----------|------|-------------|
@@ -282,7 +282,7 @@ Ideal in HTTP-in flows: point the UA source at `msg.req.headers.user-agent` (the
 
 ---
 
-## Error Handling and Retries
+## Error handling and retries
 
 On failure, the node sets `msg.error` with a typed `code`, a readable `message`, the HTTP `status` where applicable, and the raw response `body`.
 
@@ -308,7 +308,7 @@ On failure, the node sets `msg.error` with a typed `code`, a readable `message`,
 
 ---
 
-## Example Flows
+## Example flows
 
 The package bundles ready-to-import examples, one per functional node:
 
@@ -330,7 +330,7 @@ To import: **Menu > Import > Examples**, then choose **node-red-contrib-ipgeoloc
 
 ## Recipes
 
-### Override the include List per Message
+### Override the include list per message
 
 ```javascript
 // In a Function node upstream of ipgeo-lookup or ipgeo-asn
@@ -338,7 +338,7 @@ msg.ipgeo_include = "security,abuse";
 return msg;
 ```
 
-### Geolocate the Visitor in an HTTP Flow
+### Geolocate the visitor in an HTTP flow
 
 Give `ipgeo-lookup` one validated client IP. Do not map the raw `req.headers['x-forwarded-for']` chain: the node sends it as one value, for example `203.0.113.7, 10.0.0.2`, and any entry your own proxies did not add is whatever the client sent. Never let the input be empty either, because the API then looks up the caller's IP, which is your Node-RED server.
 
@@ -368,17 +368,17 @@ return [msg, null];
 
 If your proxy instead overwrites a dedicated header with the client address, for example nginx `proxy_set_header X-Real-IP $remote_addr;`, read `msg.req.headers['x-real-ip']` in the first line. Do this only when clients cannot reach Node-RED without passing through that proxy.
 
-### Block Proxies and VPNs at the Edge
+### Block proxies and VPNs at the edge
 
 Run incoming IPs through `ipgeo-security`, then use a **Switch** node on `payload.security.is_proxy` or the threat score to drop or flag risky traffic before it reaches your application.
 
-### Return Compact Bulk Responses
+### Return compact bulk responses
 
 On `ipgeo-bulk`, set **Fields** to `location.city,location.country_name,asn.organization`, optionally add **Include** `security`, and **Excludes** `security.threat_score` to return only the data you need per IP.
 
 ---
 
-## API Credits
+## API credits
 
 | Endpoint or module | Credits |
 |--------------------|:---:|
@@ -393,7 +393,7 @@ Each node reports the real charge in `msg.ipgeo_credits`. See the [Credits Usage
 
 ---
 
-## Development and Testing
+## Development and testing
 
 ```bash
 npm ci           # install the locked dependencies
@@ -413,32 +413,32 @@ Tests use `mocha`, `node-red-node-test-helper`, `should`, and `nock`, with all H
 ## Frequently Asked Questions
 
 <details>
-<summary><strong>How Do I Get an IPGeolocation.io API Key?</strong></summary>
+<summary><strong>How do I get an IPGeolocation.io API key?</strong></summary>
 Sign up for a free account at <code>app.ipgeolocation.io/signup</code>. The free plan covers the lookup, time zone, astronomy, and user-agent nodes, within free-plan fields and options. Bulk, security, dedicated ASN, and abuse nodes require a paid plan.
 </details>
 
 <details>
-<summary><strong>Is the API Key Safe in Exported Flows?</strong></summary>
+<summary><strong>Is the API key safe in exported flows?</strong></summary>
 Yes. The API key is stored as an encrypted Node-RED credential on the <code>ipgeo-config</code> node and is never included in exported flow JSON.
 </details>
 
 <details>
-<summary><strong>Can I Look Up Many IP Addresses at Once?</strong></summary>
+<summary><strong>Can I look up many IP addresses at once?</strong></summary>
 Yes. Use the <code>ipgeo-bulk</code> node for geolocation lookups or the <code>ipgeo-bulk-security</code> node for security and threat analysis. Both support processing up to 50,000 IP addresses in a single request.
 </details>
 
 <details>
-<summary><strong>How Do I Detect VPNs, Proxies, or Tor Exit Nodes?</strong></summary>
+<summary><strong>How do I detect VPNs, proxies, or Tor exit nodes?</strong></summary>
 Use the <code>ipgeo-security</code> node, or enable the <code>security</code> include module when using <code>ipgeo-lookup</code>. The response includes fields indicating proxy usage, VPN detection, Tor exit node status, and other threat-related information.
 </details>
 
 <details>
-<summary><strong>Does It Work behind a Reverse Proxy?</strong></summary>
+<summary><strong>Does it work behind a reverse proxy?</strong></summary>
 Yes. List your proxies under <code>"trust proxy"</code> in <code>httpServerOptions</code> in Node-RED's <code>settings.js</code>. Express then sets <code>msg.req.ip</code> to one client address selected through those trusted proxies; check it in a Function node and pass it to <code>ipgeo-lookup</code> as a dynamic <code>msg</code> input. Do not pass the raw <code>X-Forwarded-For</code> header, which can hold several addresses, some of them written by the client. The "Geolocate the visitor in an HTTP flow" recipe shows the full setup.
 </details>
 
 <details>
-<summary><strong>What Happens When I Run Out of Credits?</strong></summary>
+<summary><strong>What happens when I run out of credits?</strong></summary>
 The API has no per-second rate limits. It returns HTTP 429 when no credits are left: the free plan's daily credits, or a paid plan's credits with overage off or at its cap. The nodes do not retry a 429, because a retry cannot add credits. The operation fails with a <code>RATE_LIMITED</code> error on the error output.
 </details>
 
