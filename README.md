@@ -108,7 +108,7 @@ Every functional node references a shared **ipgeo config** node that holds your 
 
 1. Drag any IPGeolocation node onto the canvas.
 2. Double-click it, then click the pencil icon beside **API Config**.
-3. Enter a **Name** and paste your **API Key**.
+3. Enter a **Name** and paste your **API key**.
 4. Click **Add**, then **Done**.
 
 Reuse the same config node across every IPGeolocation node so you manage one key in one place.
