@@ -370,7 +370,7 @@ If your proxy instead overwrites a dedicated header with the client address, for
 
 ### Block proxies and VPNs at the edge
 
-Run incoming IPs through `ipgeo-security`, then use a **Switch** node on `payload.security.is_proxy` or the threat score to drop or flag risky traffic before it reaches your application.
+Run incoming IPs through `ipgeo-security`, then use a **Switch** node on `payload.security.is_proxy` and `payload.security.is_vpn`, on `payload.security.is_anonymous` (covers VPN, proxy, Tor, and relay users together), or on the threat score to drop or flag risky traffic before it reaches your application.
 
 ### Return compact bulk responses
 
